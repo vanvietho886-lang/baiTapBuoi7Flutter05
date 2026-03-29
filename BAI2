@@ -1,0 +1,107 @@
+import 'dart:io';
+
+// Định nghĩa lớp Sản phẩm
+class SanPham {
+  String ten;
+  double gia;
+  int soLuong;
+
+  SanPham(this.ten, this.gia, this.soLuong);
+
+  @override
+  String toString() {
+    return 'Tên: $ten | Giá: ${gia.toStringAsFixed(0)}đ | Kho: $soLuong';
+  }
+}
+
+void main() {
+  List<SanPham> danhSachSP = [];
+  bool dangChay = true;
+
+  print('--- CHƯƠNG TRÌNH QUẢN LÝ SẢN PHẨM ---');
+
+  while (dangChay) {
+    print('\nMENU CHỨC NĂNG:');
+    print('1. Thêm sản phẩm');
+    print('2. Hiển thị danh sách sản phẩm');
+    print('3. Tìm kiếm sản phẩm theo tên');
+    print('4. Bán sản phẩm');
+    print('5. Thoát');
+    stdout.write('Chọn chức năng (1-5): ');
+    
+    String? luaChon = stdin.readLineSync();
+
+    switch (luaChon) {
+      case '1':
+        // 1. Thêm sản phẩm
+        stdout.write('Nhập tên sản phẩm: ');
+        String ten = stdin.readLineSync() ?? '';
+        stdout.write('Nhập giá tiền: ');
+        double gia = double.tryParse(stdin.readLineSync() ?? '0') ?? 0;
+        stdout.write('Nhập số lượng trong kho: ');
+        int soLuong = int.tryParse(stdin.readLineSync() ?? '0') ?? 0;
+        
+        danhSachSP.add(SanPham(ten, gia, soLuong));
+        print('=> Đã thêm sản phẩm thành công!');
+        break;
+
+      case '2':
+        // 2. Hiển thị danh sách
+        if (danhSachSP.isEmpty) {
+          print('Danh sách đang trống.');
+        } else {
+          print('\n--- DANH SÁCH SẢN PHẨM ---');
+          for (var i = 0; i < danhSachSP.length; i++) {
+            print('${i + 1}. ${danhSachSP[i]}');
+          }
+        }
+        break;
+
+      case '3':
+        // 3. Tìm kiếm sản phẩm
+        stdout.write('Nhập tên sản phẩm cần tìm: ');
+        String tuKhoa = stdin.readLineSync()?.toLowerCase() ?? '';
+        var ketQua = danhSachSP.where((sp) => sp.ten.toLowerCase().contains(tuKhoa)).toList();
+        
+        if (ketQua.isEmpty) {
+          print('Không tìm thấy sản phẩm nào.');
+        } else {
+          print('Kết quả tìm kiếm:');
+          ketQua.forEach((sp) => print(sp));
+        }
+        break;
+
+      case '4':
+        // 4. Bán sản phẩm
+        stdout.write('Nhập tên sản phẩm muốn bán: ');
+        String tenBan = stdin.readLineSync() ?? '';
+        stdout.write('Nhập số lượng cần bán: ');
+        int slBan = int.tryParse(stdin.readLineSync() ?? '0') ?? 0;
+
+        bool timThay = false;
+        for (var sp in danhSachSP) {
+          if (sp.ten.toLowerCase() == tenBan.toLowerCase()) {
+            timThay = true;
+            if (sp.soLuong >= slBan) {
+              sp.soLuong -= slBan;
+              print('=> Bán thành công! Số lượng còn lại: ${sp.soLuong}');
+            } else {
+              print('=> Lỗi: Số lượng hàng trong kho không đủ (Hiện có: ${sp.soLuong})');
+            }
+            break;
+          }
+        }
+        if (!timThay) print('=> Không tìm thấy sản phẩm tên "$tenBan"');
+        break;
+
+      case '5':
+        // 5. Thoát
+        print('Cảm ơn bạn đã sử dụng chương trình!');
+        dangChay = false;
+        break;
+
+      default:
+        print('Lựa chọn không hợp lệ, vui lòng chọn lại.');
+    }
+  }
+}
