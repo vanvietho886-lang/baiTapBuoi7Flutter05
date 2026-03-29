@@ -5,100 +5,90 @@ class SinhVien {
   double diemToan;
   double diemLy;
   double diemHoa;
-  double diemTrungBinh;
-  String xepLoai;
 
-  SinhVien(this.hoTen, this.diemToan, this.diemLy, this.diemHoa)
-      : diemTrungBinh = (diemToan + diemLy + diemHoa) / 3,
-        xepLoai = '';
+  SinhVien(this.hoTen, this.diemToan, this.diemLy, this.diemHoa);
 
-  void xepLoaiHocLuc() {
-    if (diemTrungBinh < 5) {
-      xepLoai = 'Kém';
-    } else if (diemTrungBinh >= 5 && diemTrungBinh < 7) {
-      xepLoai = 'Khá';
-    } else if (diemTrungBinh >= 7 && diemTrungBinh < 9) {
-      xepLoai = 'Giỏi';
-    } else {
-      xepLoai = 'Xuất sắc';
-    }
+  // Tính điểm trung bình
+  double tinhDTB() {
+    return (diemToan + diemLy + diemHoa) / 3;
+  }
+
+  // Xếp loại học lực theo yêu cầu đề bài
+  String xepLoai() {
+    double dtb = tinhDTB();
+    if (dtb < 5) return "Kém";
+    if (dtb < 7) return "Khá";
+    if (dtb <= 9) return "Giỏi";
+    return "Xuất sắc";
+  }
+
+  void hienThi() {
+    print("Tên: $hoTen | ĐTB: ${tinhDTB().toStringAsFixed(2)} | Xếp loại: ${xepLoai()}");
   }
 }
 
 void main() {
-  List<SinhVien> danhSachSinhVien = [];
-  int luaChon = 0;
+  List<SinhVien> danhSachSV = [];
+  bool dangChay = true;
 
-  do {
-    print('\n--- MENU QUẢN LÝ SINH VIÊN ---');
-    print('1. Thêm sinh viên vào danh sách');
-    print('2. Hiển thị danh sách sinh viên');
-    print('3. Tìm sinh viên có ĐTB cao nhất');
-    print('4. Thoát chương trình');
-    stdout.write('Nhập lựa chọn của bạn: ');
+  while (dangChay) {
+    print("\n--- QUẢN LÝ SINH VIÊN ---");
+    print("1. Thêm sinh viên");
+    print("2. Hiển thị danh sách sinh viên");
+    print("3. Tìm sinh viên có ĐTB cao nhất");
+    print("4. Thoát");
+    stdout.write("Chọn chức năng (1-4): ");
+    
+    String? luaChon = stdin.readLineSync();
 
-    try {
-      luaChon = int.parse(stdin.readLineSync()!);
-      switch (luaChon) {
-        case 1:
-          themSinhVien(danhSachSinhVien);
-          break;
-        case 2:
-          hienThiDanhSach(danhSachSinhVien);
-          break;
-        case 3:
-          timSinhVienDTBCaoNhat(danhSachSinhVien);
-          break;
-        case 4:
-          print('Đang thoát chương trình...');
-          break;
-        default:
-          print('Lựa chọn không hợp lệ.');
-      }
-    } catch (e) {
-      print('Vui lòng nhập một số hợp lệ.');
-      luaChon = 0;
-    }
-  } while (luaChon != 4);
-}
-void themSinhVien(List<SinhVien> danhSach) {
-  stdout.write('Nhập họ tên sinh viên: ');
-  String hoTen = stdin.readLineSync() ?? 'Không tên';
-  stdout.write('Nhập điểm toán: ');
-  double diemToan = double.parse(stdin.readLineSync()!);
-  stdout.write('Nhập điểm lý: ');
-  double diemLy = double.parse(stdin.readLineSync()!);
-  stdout.write('Nhập điểm hóa: ');
-  double diemHoa = double.parse(stdin.readLineSync()!);
+    switch (luaChon) {
+      case '1':
+        stdout.write("Nhập họ tên: ");
+        String hoTen = stdin.readLineSync() ?? "";
+        stdout.write("Nhập điểm Toán: ");
+        double toan = double.parse(stdin.readLineSync() ?? "0");
+        stdout.write("Nhập điểm Lý: ");
+        double ly = double.parse(stdin.readLineSync() ?? "0");
+        stdout.write("Nhập điểm Hóa: ");
+        double hoa = double.parse(stdin.readLineSync() ?? "0");
+        
+        danhSachSV.add(SinhVien(hoTen, toan, ly, hoa));
+        print("Đã thêm sinh viên thành công!");
+        break;
 
-  SinhVien sv = SinhVien(hoTen, diemToan, diemLy, diemHoa);
-  sv.xepLoaiHocLuc();
-  danhSach.add(sv);
-  print('Đã thêm sinh viên ${sv.hoTen}');
-}
-void hienThiDanhSach(List<SinhVien> danhSach) {
-  if (danhSach.isEmpty) {
-    print('Danh sách sinh viên trống.');
-    return;
-  }
-  print('\n--- DANH SÁCH SINH VIÊN ---');
-  for (var sv in danhSach) {
-    print('Họ tên: ${sv.hoTen}, ĐTB: ${sv.diemTrungBinh.toStringAsFixed(2)}, Xếp loại: ${sv.xepLoai}');
-  }
-}
-void timSinhVienDTBCaoNhat(List<SinhVien> danhSach) {
-  if (danhSach.isEmpty) {
-    print('Danh sách sinh viên trống.');
-    return;
-  }
+      case '2':
+        if (danhSachSV.isEmpty) {
+          print("Danh sách trống.");
+        } else {
+          print("\n--- DANH SÁCH SINH VIÊN ---");
+          for (var sv in danhSachSV) {
+            sv.hienThi();
+          }
+        }
+        break;
 
-  SinhVien svCaoNhat = danhSach[0];
-  for (var i = 1; i < danhSach.length; i++) {
-    if (danhSach[i].diemTrungBinh > svCaoNhat.diemTrungBinh) {
-      svCaoNhat = danhSach[i];
+      case '3':
+        if (danhSachSV.isEmpty) {
+          print("Danh sách trống.");
+        } else {
+          SinhVien maxSV = danhSachSV[0];
+          for (var sv in danhSachSV) {
+            if (sv.tinhDTB() > maxSV.tinhDTB()) {
+              maxSV = sv;
+            }
+          }
+          print("\nSinh viên có ĐTB cao nhất là:");
+          maxSV.hienThi();
+        }
+        break;
+
+      case '4':
+        print("Đang thoát chương trình...");
+        dangChay = false;
+        break;
+
+      default:
+        print("Lựa chọn không hợp lệ, vui lòng chọn lại!");
     }
   }
-
-  print('\n--- SINH VIÊN CÓ ĐTB CAO NHẤT ---');
-  print('Họ tên: ${svCaoNhat.hoTen}, ĐTB: ${svCaoNhat.diemTrungBinh.toStringAsFixed(2)}, Xếp loại: ${svCaoNhat.xepLoai}');
 }
